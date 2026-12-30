@@ -179,7 +179,7 @@ static void ws_tick(void) {
     if (n == WS_N && !ws_mark(1) && !ws_all(1)) {
         g_ws_done = 1; g_ws_next = t + WS_CHECK;
         lg("Water sun fix: on");
-        if (!(g_ws_told & 2)) notify("Water sun fix on");
+        if (!(g_ws_told & 2)) notify("水面阳光修复已开启");
         g_ws_told |= 2;
         return;
     }
@@ -187,7 +187,7 @@ static void ws_tick(void) {
     g_ws_next = t + (g_ws_tries < WS_TELL ? 20000 : 300000);
     if (g_ws_tries != WS_TELL || g_ws_told) return;
     g_ws_told |= 1;
-    notify("Water sun fix: the water shaders it knows are not in this game, so nothing was changed");
+    notify("水面阳光修复：此游戏中没有已知的水面着色器，因此未做任何修改");
 }
 /* At the game's start: the fix is on, or an earlier payload run may have left patched shaders in this game. */
 static int ws_needs_block(uint64_t base) {

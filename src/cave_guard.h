@@ -8,6 +8,7 @@
    Included by vipatch.c after the live code switches. */
 #ifndef LEONIDA_CAVE_GUARD_H
 #define LEONIDA_CAVE_GUARD_H
+#include "zh_names.h"
 #include "data_code.h"
 
 static int in_tail(uint32_t rva) { return rva >= TEXT_TAIL_LO && rva < TEXT_TAIL_HI; }
@@ -74,11 +75,11 @@ static int site_to_tail(const struct pline *l) {
 static char g_taken[160];         /* features left out for another mod's code, for one notification */
 static void taken_note(const char *name) {
     size_t k = strlen(g_taken);
-    snprintf(g_taken + k, sizeof g_taken - k, "%s%s", k ? ", " : "", name);
+    snprintf(g_taken + k, sizeof g_taken - k, "%s%s", k ? "、" : "", zh_name(name));
 }
 static void taken_tell(void) {
     if (!g_taken[0]) return;
-    notify("%s: off this game. Another mod's code (a cheat?) is in their place. Restart GTA VI without it to get them.", g_taken);
+    notify("%s：本局已关闭。这些位置被其他 mod 的代码（作弊？）占用了。移除它后重启 GTA VI 才能恢复。", g_taken);
     g_taken[0] = 0;
 }
 
@@ -104,7 +105,7 @@ static void guard_group(int gi) {
     if (g_guard_told[gi]) return;
     g_guard_told[gi] = 1;
     lg("%s: another mod wrote over its code at rva %x: %d hook(s) %s", g->name, lost, sites, failed ? "NOT taken out" : "taken out");
-    if (on) notify("%s off: another mod (a cheat?) wrote over its code. Restart GTA VI to use it again.", g->name);
+    if (on) notify("%s 已关闭：其他 mod（作弊？）覆盖了它的代码。重启 GTA VI 后才会重新启用。", zh_name(g->name));
 }
 static void guard_tick(void) {
     int uw = 0;

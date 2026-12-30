@@ -285,7 +285,7 @@ static void end(void) {
     else {
         int newer = version_read(VERSION, sizeof VERSION - 1, 1, &own) && version_newer(v, &own);
         lg(SETTING ": the newest version is %d.%d.%d, this is " VERSION "%s", v->n[0], v->n[1], v->n[2], newer ? "" : ": nothing to do");
-        if (newer) notify("version %d.%d.%d is out, you have " VERSION ". Get it on GitHub.", v->n[0], v->n[1], v->n[2]);
+        if (newer) notify("新版本 %d.%d.%d 已发布，你当前是 " VERSION "。请到 GitHub 下载。", v->n[0], v->n[1], v->n[2]);
     }
 }
 void update_away(void) {

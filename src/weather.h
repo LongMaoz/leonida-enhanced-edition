@@ -17,11 +17,11 @@
    independent of the order of the live set and cycle arrays. The tag is
    only for the log line that lists every story flag found. */
 static const struct { uint32_t flag, set, cycle; const char *name, *tag; } wf_story[WF_STEPS] = {
-    {0x98175b29, 0x6c51f409, 0xb0f34e0c, "Autumn cycle 0", "Au0"},
-    {0x47b03a5c, 0x91f6d955, 0xe402eeea, "Summer cycle 0", "Su0"},
-    {0x35c1167e, 0x6a4fdbc9, 0x6f9d6d8a, "Spring cycle 1", "Sp1"},
-    {0x63f7f2eb, 0x6a4fdbc9, 0x011cfbc6, "Spring cycle 0", "Sp0"},
-    {0x01612dbb, 0x3eac282a, 0xd74c17e3, "Winter cycle 1", "Wi1"},
+    {0x98175b29, 0x6c51f409, 0xb0f34e0c, "秋季周期 0", "Au0"},
+    {0x47b03a5c, 0x91f6d955, 0xe402eeea, "夏季周期 0", "Su0"},
+    {0x35c1167e, 0x6a4fdbc9, 0x6f9d6d8a, "春季周期 1", "Sp1"},
+    {0x63f7f2eb, 0x6a4fdbc9, 0x011cfbc6, "春季周期 0", "Sp0"},
+    {0x01612dbb, 0x3eac282a, 0xd74c17e3, "冬季周期 1", "Wi1"},
 };
 /* Our season code runs in the game (season.h): it sets the season, whatever the day offset is, and the payload only asks
    it to look again. Always 0 on a version without that code. */

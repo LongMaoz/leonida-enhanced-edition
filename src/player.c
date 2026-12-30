@@ -161,7 +161,7 @@ static void name_of(const char *title, char *out, size_t sz) {
 static int fail(const char *what, const char *why) {   /* what: for the player of the game */
     if (!g_home.failed) {
         lg("Radio player: %s. Not tried again before the next game has closed", why);
-        notify("Custom radio will not play in the next GTA VI: its player %s. If it happens again, restart the console.", what);
+        notify("自定义电台在下次启动 GTA VI 时无法播放：其播放器%s。如果再次出现，请重启主机。", what);
     }
     g_home.failed = 1;
     return done();
@@ -200,7 +200,7 @@ int player_home(int busy) {
         if (!g_home.done || g_home.failed) {
             if (new) lg("Radio player: ready, %lld ms after it was sent to the loader", (long long)(now - g_home.loaded));
             else lg("Radio player: still there, kept");
-            if (!g_home.first && (new || g_missed || g_home.failed)) notify("Custom radio is ready. Start GTA VI now.");
+            if (!g_home.first && (new || g_missed || g_home.failed)) notify("自定义电台已就绪，现在启动 GTA VI。");
         }
         g_home.answered = 1; g_home.failed = 0; g_home.asked = 0; g_missed = 0;
         return done();
@@ -212,7 +212,7 @@ int player_home(int busy) {
         g_home.done = 0;
         if (ours) {                          /* it opens its port again when it hears nothing for a while (after the console slept) */
             if (g_home.loaded && !g_home.answered ? now - g_home.loaded < ANSWER_MS : g_talk.unanswered <= 30) return 0;
-            return fail("does not answer", "it runs, but does not answer");
+            return fail("没有响应", "it runs, but does not answer");
         }
         if (g_talk.unanswered <= 5 || (g_home.loaded && now - g_home.loaded < ANSWER_MS)) return 0;
         if (stays()) return 1;
@@ -221,8 +221,8 @@ int player_home(int busy) {
     }
     if (!want) g_home.asked = 0;
     if (!want || g_home.failed) return done();
-    if (g_home.loaded && g_home.answered) return fail("has ended", "it has ended");
-    if (g_home.loaded) return now - g_home.loaded < ANSWER_MS ? 0 : fail("did not start", "it was sent to the loader, but does not run");
+    if (g_home.loaded && g_home.answered) return fail("已退出", "it has ended");
+    if (g_home.loaded) return now - g_home.loaded < ANSWER_MS ? 0 : fail("未能启动", "it was sent to the loader, but does not run");
     if (!g_home.asked) { g_home.asked = now; g_home.done = 0; }
     struct look l; int is = console_look(&l);
     if (is == APP_OPEN) g_home.free_at = now + CLOSED_MS;  /* not while one runs, and not right after it */
@@ -233,15 +233,15 @@ int player_home(int busy) {
         char name[80];
         if (l.app[0]) {
             name_of(l.app, name, sizeof name);
-            notify("Custom radio waits until %s is closed. Close it and wait for the message that Custom radio is ready.", name);
-        } else notify("Custom radio waits for a quiet moment to start its player. There is a message when it is ready.");
+            notify("自定义电台会等 %s 关闭后再启动。请关闭它，并等待“自定义电台已就绪”的提示。", name);
+        } else notify("自定义电台正在等待合适时机启动播放器。就绪后会有提示。");
         g_home.first = 0; g_home.done = 1;
         return 2;
     }
     lg("Radio player: started now: Custom radio is on, no player and no game runs, %lld s without GTA VI, the youngest process is %lld ms old",
        (long long)(now - g_home.begin) / 1000, (long long)(l.youngest == INT64_MAX ? -1 : l.youngest));
     g_home.loaded = now; g_home.answered = 0; g_home.stopped = 0;
-    return load_player() ? fail("did not start", "the loader did not take it") : 0;
+    return load_player() ? fail("未能启动", "the loader did not take it") : 0;
 }
 
 /* ------------------------------------------------------------ in a game */

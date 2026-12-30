@@ -67,9 +67,9 @@ static void fc_tick(void) {
     }
     if (s.ntog != g_fc_tog) {
         g_fc_tog = s.ntog;
-        if (s.on) switched("Freecam on\nL stick move, R stick look\nR1 / L1 up / down, R2 fast, L2 slow\n"
-                           "D-pad Up / Down: double / halve speed (%g m/s)\nR3 + Left: back", (double)s.speed);
-        else switched("Freecam off");
+        if (s.on) switched("自由视角已开启\n左摇杆移动，右摇杆观察\nR1 / L1 下降 / 上升，R2 加速，L2 减速\n"
+                           "十字键 上 / 下：速度翻倍 / 减半（%g 米/秒）\nR3 + 左：返回", (double)s.speed);
+        else switched("自由视角已关闭");
         lg("Freecam %s: hooks pad %u, camera %u (%u while on)", s.on ? "on" : "off", s.npad, s.ncam, s.ncamon);
     }
     if (s.speed > 0 && s.speed != g_fc_speed) {

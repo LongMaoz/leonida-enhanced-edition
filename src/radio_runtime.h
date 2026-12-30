@@ -90,7 +90,7 @@ static void radvol_tick(void) {
     g_rv_last = (int)v; radvol_save(v); radio_txt_volume((int)v * 10);
     char c[16]; snprintf(c, sizeof c, "vol %u", v * 10);
     if (g_player) player_cmd(c);                  /* no message: the row shows it, and it is heard */
-    else switched("Radio volume %u%%", v * 10);
+    else switched("电台音量 %u%%", v * 10);
     lg("Radio Volume row: set %u (%u %%)%s", v, v * 10, g_player ? ", sent to the player" : ", no player in this game (radio.txt only)");
 }
 static int rc_rd(uint64_t a, void *v, size_t n) { return proc_rw(g_pid, a, v, n, 0); }
@@ -172,7 +172,7 @@ static void rc_tick(void) {
         g_player = PLAYER_NONE;
         if (g_rc_state == 2) {               /* before that the end of the wait below says it */
             check_value("Custom radio", CHECK_WRONG, "its player has ended");
-            notify("Custom radio stopped: its player has ended. It is started again when you close GTA VI.");
+            notify("自定义电台已停止：播放器已退出。关闭 GTA VI 后会重新启动。");
         }
     }
     uint64_t obj = 0; uint32_t count = 0, wheel = 0; uint64_t ped = 0;
@@ -195,12 +195,12 @@ static void rc_tick(void) {
         if (music_present()) {
             lg("Radio: no player in this game, Custom station not added");
             check_value("Custom radio", CHECK_WRONG, "no player in this game");
-            notify("Custom radio is not in this game: its player only starts on the home screen. Close GTA VI, wait for the "
-                   "message that Custom radio is ready, then start it again.");
+            notify("自定义电台未在此游戏中生效：其播放器只能在主界面启动。请关闭 GTA VI，等待“自定义电台已就绪”的"
+                   "提示后再重新启动游戏。");
         } else {
             lg("Radio: no music, Custom station not added");
-            notify("Custom radio: no music found. Put MP3, FLAC, OGG or WAV files in " RADIO_DIR " (or a radio folder on "
-                   "USB or extended storage), then start GTA VI again.");
+            notify("自定义电台：未找到音乐。请将 MP3、FLAC、OGG 或 WAV 文件放入 " RADIO_DIR "（或 USB/扩展存储上的"
+                   " radio 文件夹），然后重新启动 GTA VI。");
         }
         return;
     }
@@ -502,7 +502,7 @@ static int ri_state_write(void) {             /* fields the payload owns; ring /
 }
 static void ri_other_version(const char *what) {
     lg("Radio inject: %s is in this game: off", what);
-    notify("Another Leonida version is still in this game. Restart GTA VI to use this one.");
+    notify("此游戏中仍残留另一个 Leonida 版本。请重启 GTA VI 后再使用本版本。");
     g_ri = -1;
 }
 static void ri_install(void) {

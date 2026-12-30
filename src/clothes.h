@@ -1,6 +1,7 @@
 /* No clothing: the payload's side of undress/undress.c. Included by vipatch.c. */
 #ifndef LEONIDA_CLOTHES_H
 #define LEONIDA_CLOTHES_H
+#include "zh_names.h"
 
 /* No clothing (gNC, undress/undress.c). At a press the game side makes a list of the clothes and waits with taking them off until
    nc_tick has stored it in clothes.txt, together with who is undressed. A new game gets both back. The row goes off only once
@@ -44,9 +45,8 @@ static int ncr_set(int v) {
     }
     g_nc_closing = !g_nc_closing;                  /* the row stays on until then; a second try takes it back */
     lg("No clothing row: off %s, to be dressed: %s", g_nc_closing ? "waits" : "taken back", who);
-    if (g_nc_closing) notify("No clothing: %s gets dressed first, then it switches off by itself. Whoever you are not playing "
-                             "gets dressed when you switch to them.", who);
-    else notify("No clothing stays on.");
+    if (g_nc_closing) notify("关闭衣物：会先让 %s 穿上衣服，然后自动关闭。你当前未操控的角色会在切换到他们时自动穿衣。", zh_person(who));
+    else notify("关闭衣物仍保持开启。");
     return -2;
 }
 /* clothes.txt: per character a line "Jason <count> <undressed> <left>" and <count> lines of three hex words, then a line "end".
@@ -141,11 +141,11 @@ static void nc_tick(void) {
            s.undressed, s.off_failed, s.dressed, s.on_failed, s.by_itself, s.blocked, s.let_through);
     if (s.why && s.why != g_nc.why) lg("No clothing: R3 + D-pad Up pressed, nothing done: %s", NC_WHY[s.why <= 5 ? s.why : 0]);
     if (s.off_failed != g_nc.off_failed)
-        notify(g_nc_ready < 0 ? "No clothing: the clothes could not be stored (see payload.log), so they stay on."
-                              : "No clothing: that did not work this time. Try again in a moment.");
-    if (s.on_failed != g_nc.on_failed) notify("No clothing: the clothes could not be put back on. Try again, or use a wardrobe.");
+        notify(g_nc_ready < 0 ? "关闭衣物：无法保存衣物状态（见 payload.log），因此保持开启。"
+                              : "关闭衣物：这次没有成功，请稍后再试。");
+    if (s.on_failed != g_nc.on_failed) notify("关闭衣物：衣物无法自动穿回。请重试，或使用衣柜。");
     if (s.empty != g_nc.empty)
-        notify("No clothing: this outfit has too many pieces to be remembered, so it stays on.");
+        notify("关闭衣物：这套服装部件过多，无法记录，因此保持开启。");
     g_nc = s;
     /* s.closing: since then the game side takes no press that undresses, so none can have come in after this look */
     if (!g_nc_closing || !s.closing || s.doing || s.hold || live_set("No clothing", 0)) return;
@@ -154,7 +154,7 @@ static void nc_tick(void) {
     g_on[i] = g_cfg[i] = 0;
     phys_rw(g_base + NC_S + offsetof(struct ncst, closing), &zero, 4, 1);
     lg("No clothing row: everybody dressed, now off%s", w ? " (settings.txt NOT written)" : "");
-    if (w) notify("No clothing off, but settings.txt was not written (see payload.log)"); else switched("No clothing off");
+    if (w) notify("关闭衣物：已关闭，但 settings.txt 未写入（见 payload.log）"); else switched("关闭衣物：已关闭");
 }
 /* Every 50 ms: with the row off none of our code sees the buttons, so the log says it. */
 static void nc_pad(void) {

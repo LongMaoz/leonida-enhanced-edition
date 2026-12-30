@@ -14,10 +14,10 @@ static void rate_hint(void) {
     FILE *f = fopen(HINT_FILE, "w");
     if (f) { fputs("The message about 40 FPS and 1440p was shown. Without this file it comes once more.\n", f); fclose(f); }
     lg("40 FPS and 1440p are chosen on a base PS5: said once");
-    notify("40 FPS needs 1080p on this PS5, 1440p gives about 30");
+    notify("此 PS5 上 40 FPS 需要 1080p，1440p 下大约只有 30 FPS");
 }
 /* The end of the message of a row that was changed to v and counts from the next start. */
 static const char *hz_hint(const char *setting, int v) {
-    return v && !strcmp(setting, "120 Hz") && !chosen("60 FPS") && !chosen("40 FPS") ? ". With Frame Rate 0 (30 FPS) the screen stays at 60 Hz" : "";
+    return v && !strcmp(setting, "120 Hz") && !chosen("60 FPS") && !chosen("40 FPS") ? "。帧率为 0（30 FPS）时，屏幕保持 60 Hz" : "";
 }
 #endif

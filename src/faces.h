@@ -15,6 +15,7 @@
    The game reads a record when it builds somebody: at a load and at a change of clothes. Nothing is written unless all numbers are known. */
 #ifndef LEONIDA_FACES_H
 #define LEONIDA_FACES_H
+#include "zh_names.h"
 #include "face_numbers.h"
 
 /* Where a number is: a field of one of the record's states (key = offset), the same in a worn piece, where 0 = not filled yet: the base's number goes
@@ -69,13 +70,13 @@ static const struct face_place LUCIA_PLACES[] = {
 #define FACE_PLACES 40                     /* the most there are */
 #define FACE_PLAY_S 10                     /* so long in the game the records have to be there: from then on it is said when they are not */
 #define FACE_BLOCK_S 60                    /* and so long an own memory block that an earlier run of Leonida made can take to be found */
-#define FACE_WHEN ", seen after a load"
+#define FACE_WHEN "（读档后生效）"
 #define FACE_ROW(name, ...) name FACE_WHEN,
 #define FACE_SET(name, ...) { name, { __VA_ARGS__ } },
-static const char *const OR_JASON[] = { "off" FACE_WHEN, JASON_FACES(FACE_ROW) };      /* the rows' values in messages */
-static const char *const OR_LUCIA[] = { "off" FACE_WHEN, LUCIA_FACES(FACE_ROW) };
-static const char *const OR_JASON_PART[] = { "as Jason's Look says" FACE_WHEN, "his own" FACE_WHEN, JASON_FACES(FACE_ROW) };
-static const char *const OR_LUCIA_PART[] = { "as Lucia's Look says" FACE_WHEN, "her own" FACE_WHEN, LUCIA_FACES(FACE_ROW) };
+static const char *const OR_JASON[] = { "关闭" FACE_WHEN, JASON_FACES(FACE_ROW) };      /* the rows' values in messages */
+static const char *const OR_LUCIA[] = { "关闭" FACE_WHEN, LUCIA_FACES(FACE_ROW) };
+static const char *const OR_JASON_PART[] = { "跟随杰森外观" FACE_WHEN, "本人原样" FACE_WHEN, JASON_FACES(FACE_ROW) };
+static const char *const OR_LUCIA_PART[] = { "跟随露西亚外观" FACE_WHEN, "本人原样" FACE_WHEN, LUCIA_FACES(FACE_ROW) };
 struct face_set { const char *name; uint64_t v[FACE_NUMBERS]; };
 static const struct face_set JASON_SETS[] = { FACE_JASON(FACE_SET) JASON_FACES(FACE_SET) };      /* the first one is the game's own */
 static const struct face_set LUCIA_SETS[] = { FACE_LUCIA(FACE_SET) LUCIA_FACES(FACE_SET) };
@@ -342,7 +343,7 @@ static int hair_check(int who, const int set[LH_PARTS]) {
     }
     if (r < 0 && !g_face[who].hair_told++) {
         lg("%s: %s not in: %s", f->who, hair_text(who, set), why);
-        if (rows > 1) notify("%s's hair and beard: not switched on (see payload.log)", f->who);
+        if (rows > 1) notify("%s的发型与胡须：未启用（见 payload.log）", zh_person(f->who));
     }
     return r;
 }
@@ -375,7 +376,7 @@ static void face_check(int who) {
     if (g_face[who].told) return;
     g_face[who].told = 1;
     lg("%s's look: %s not in: %s", f->who, f->set[want].name, g_face_why);
-    notify("%s's look: not switched on (see payload.log)", f->who);
+    notify("%s的外观：未启用（见 payload.log）", zh_person(f->who));
 }
 static int face_on(int who) { return face_get(who) > 0 || hair_get(who, LH_HAIR) > 1 || hair_get(who, LH_BEARD) > 1; }      /* a row brings something of somebody else */
 /* At the start: the hook is in the own block. Also with every row off while an earlier run's hook is in the game: it has to be found to take the hair out. */

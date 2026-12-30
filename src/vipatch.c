@@ -30,6 +30,7 @@
 #include "patches.h"
 #include "this_build.h"
 #include "leonida.h"
+#include "zh_names.h"
 #include "phys_mem.h"
 #include "proc_rw.h"
 
@@ -519,7 +520,7 @@ static void tog_tick(void) {
             int r = cfg_set(t->name, v != 0);
             check_row(t->name, v ? "on" : "off");
             lg("%s row: %s from the next game start%s", t->name, v ? "on" : "off", r ? " (settings.txt NOT written)" : "");
-            if (!r) notify("%s %s from the next game start", t->name, v ? "on" : "off");
+            if (!r) notify("%s：%s，下次启动游戏时生效", zh_name(t->name), v ? "开启" : "关闭");
             continue;
         }
         int st = live_state(t->l, t->n), on = st == 1;   /* 1 on, 0 off (caves a row left stay), -1 neither */
@@ -543,9 +544,9 @@ static void tog_tick(void) {
         else if (st == 1) r = live_write(t->l, t->n, 0) | (shared ? nb_force(0) : 0);
         else r = live_write(t->alt, t->altn, 0);                              /* settings.txt form: back to the originals */
         lg("%s row: %s%s", t->name, want ? "on" : "off", r ? " (FAILED: bytes not as expected)" : "");
-        if (r) notify("%s: not switched fully (see payload.log); starting GTA again clears it", t->name);
+        if (r) notify("%s：未能完全切换（见 payload.log）；重新启动 GTA 后会清除。", zh_name(t->name));
         if (!r) {
-            switched("%s %s", t->name, want ? "on" : "off");
+            switched("%s：%s", zh_name(t->name), want ? "开启" : "关闭");
             check_row(t->name, want ? "on" : "off");
             int gi = cfg_index(t->name);                                         /* keep it for the next start too */
             if (gi >= 0) g_on[gi] = want;
@@ -573,7 +574,7 @@ static void uw_tick(void) {
     if (uw_cave_state(g_base) == S_MIXED) {            /* cave_guard.h took our hooks out: nothing of ours goes in there */
         v = 0; g_uw_last = phys_rw(g_base + OWNTOG_VAL_5, &v, 4, 1) ? -1 : 0;
         lg("Ultrawide row: another mod's code is in its place");
-        notify("Ultrawide: not available, another mod's code is in its place. Restart GTA VI without it to use Ultrawide.");
+        notify("超宽屏：不可用，该位置被其他 mod 的代码占用。移除它后重启 GTA VI 才能使用超宽屏。");
         return;
     }
     g_uw_last = (int)v;
@@ -593,10 +594,10 @@ static void uw_tick(void) {
         else r |= lines_write(&gW21[1], 1, 0);
         game_cont();
     }
-    static const char *UWN[3] = { "off", "21:9", "32:9" };
+    static const char *UWN[3] = { "关闭", "21:9", "32:9" };
     lg("Ultrawide row: %s%s", UWN[v], r ? " (FAILED)" : "");
     if (!r) {
-        switched("Ultrawide %s", UWN[v]);
+        switched("超宽屏：%s", UWN[v]);
         check_row("Ultrawide", UWN[v]);
         int i21 = cfg_index("Ultrawide 21:9"), i32 = cfg_index("Ultrawide 32:9");   /* keep it for the next start too */
         if (i21 >= 0) g_on[i21] = v == 1;
@@ -643,7 +644,7 @@ static void fpfov_tick(void) {
     fpfov_save(v);
     check_row("First Person FOV", v ? "changed" : "off");
     fpfov_log("set", v);
-    if (v) switched("First person FOV %u%%", 30 + 5 * v); else switched("First person FOV off (game setting)");
+    if (v) switched("第一人称视野 %u%%", 30 + 5 * v); else switched("第一人称视野关闭（使用游戏设置）");
 }
 /* ---- Offline Store notice (gSN, asm/store_notice.asm): the text of the game's network box after a Store selection.
    /data/leonida-ee/store.txt, UTF-8, one line per line (made with the default below when missing). store_tick writes it to
@@ -732,7 +733,7 @@ static void store_tick(void) {                           /* once a second while 
 static char g_late_note[256];  /* patch_game: what a load after GTA's start costs this launch (one notification) */
 static void late_note(const char *part) {
     size_t k = strlen(g_late_note);
-    snprintf(g_late_note + k, sizeof g_late_note - k, "%s%s", k ? ", " : "", part);
+    snprintf(g_late_note + k, sizeof g_late_note - k, "%s%s", k ? "，" : "", part);
 }
 #include "baggie.h"
 static void bagpic_tick(void), bagpic_soon(void);   /* bagpic.h, which needs the radio's functions for its picture */
@@ -758,11 +759,11 @@ static void hz_install(pid_t pid, uint64_t base) {
     if (!op || !isp || !cfg || !slot) { lg("120 Hz: libSceVideoOut not ready (base %llx open %llx slot %llx)", (unsigned long long)base, (unsigned long long)op, (unsigned long long)slot); return; }
     uint64_t cave = base + HZ_CAVE;
     if (slot == cave) {
-        if (lines_state(gHZ, N_LINES(gHZ)) != S_DONE) { g_hz_off = "different screen hook"; return; }
+        if (lines_state(gHZ, N_LINES(gHZ)) != S_DONE) { g_hz_off = "屏幕 hook 不同"; return; }
         uint32_t stat = 0;
         if (phys_rw(base + HZ_S + 24, &stat, 4, 0)) { lg("120 Hz: hook already in (result not readable)"); return; }
-        if (stat > 1) g_hz_off = "the display does not take 120 Hz";
-        else if (!stat && g_late) g_hz_off = "the game did not open its screen through the hook";
+        if (stat > 1) g_hz_off = "显示器不支持 120 Hz";
+        else if (!stat && g_late) g_hz_off = "游戏没有通过 hook 打开屏幕";
         lg("120 Hz: hook already in (result %u%s%s)", stat, g_hz_off ? ": not this launch, " : "", g_hz_off ? g_hz_off : "");
         return;
     }
@@ -779,10 +780,10 @@ static void hz_install(pid_t pid, uint64_t base) {
     if (st != S_ORIG && st != S_DONE) {
         lg("120 Hz: cave area not free (state %d)", st);
         if (st == S_MIXED) taken_note("120 Hz");
-        g_hz_off = st == S_MIXED ? "another mod's code is in its place" : "its place could not be read";
+        g_hz_off = st == S_MIXED ? "该位置被其他 mod 的代码占用" : "无法读取该位置";
         return;
     }
-    if (st == S_ORIG && !bss_free(HZ_S, 0x30)) { g_hz_off = "its place in memory is not free"; return; }
+    if (st == S_ORIG && !bss_free(HZ_S, 0x30)) { g_hz_off = "其内存位置被占用"; return; }
     usleep(10000);                       /* a moment for every thread to reach the stop */
     if (proc_cr3(pid) != g_cr3) return;  /* closed meanwhile */
     /* our code in here already (another tool took the slot): what it knows stays, the first screen may be waiting for the second opening */
@@ -872,8 +873,8 @@ static void gyrows_save(void) {
 static const uint32_t GYR_TITLE[GYR_N] = { OWNTOG_TITLE_12, OWNTOG_TITLE_13, OWNTOG_TITLE_14, OWNTOG_TITLE_18, OWNTOG_TITLE_19, OWNTOG_TITLE_20 };
 static const uint32_t GYR_VAL[GYR_N] = { OWNTOG_VAL_12, OWNTOG_VAL_13, OWNTOG_VAL_14, OWNTOG_VAL_18, OWNTOG_VAL_19, OWNTOG_VAL_20 };
 static const char *const GYR_KEY[GYR_N] = { "vip_gyro_tp", "vip_gyro_fp", "vip_gyro_sens", "vip_gyro_sens_y", "vip_gyro_inv_x", "vip_gyro_inv_y" };
-static const char *const GYR_NAME[GYR_N] = { "Gyro third person", "Gyro first person", "Gyro sensitivity X", "Gyro sensitivity Y",
-                                             "Gyro invert X", "Gyro invert Y" };
+static const char *const GYR_NAME[GYR_N] = { "陀螺仪第三人称", "陀螺仪第一人称", "陀螺仪灵敏度 X", "陀螺仪灵敏度 Y",
+                                             "陀螺仪反转 X", "陀螺仪反转 Y" };
 /* the 6 setting rows: first sight this launch = saved values into the rows, then follow them. 1 = rows in use */
 static int gyrows_tick(void) {
     for (int i = 0; i < GYR_N; i++) if (!row_here(GYR_TITLE[i], joaat_l(GYR_KEY[i]))) { g_gyr_last = -1; return 0; }
@@ -900,8 +901,8 @@ static int gyrows_tick(void) {
     }
     if (changed >= 0) {
         gyrows_save();
-        if (GYR_SLIDER(changed)) switched("Gyro sensitivity %c %u.%u", changed == 2 ? 'X' : 'Y', g_gyr[changed] / 10, g_gyr[changed] % 10);
-        else switched("%s %s", GYR_NAME[changed], g_gyr[changed] ? "on" : "off");
+        if (GYR_SLIDER(changed)) switched("陀螺仪灵敏度 %c %u.%u", changed == 2 ? 'X' : 'Y', g_gyr[changed] / 10, g_gyr[changed] % 10);
+        else switched("%s：%s", GYR_NAME[changed], g_gyr[changed] ? "开启" : "关闭");
         lg("Gyro aim rows: %s -> %u", GYR_NAME[changed], g_gyr[changed]);
     }
     return 1;
@@ -1020,7 +1021,7 @@ static void cf_tick(void) {
             g_cf_tries++;
             if (n <= 0 || n != g_cf_n_last) {
                 g_cf_n_last = n;
-                if (g_cf_tries == 60) { lg("Color filter: modifier table not ready after 60 s"); notify("Color filter not ready"); }
+                if (g_cf_tries == 60) { lg("Color filter: modifier table not ready after 60 s"); notify("色彩滤镜尚未就绪"); }
                 return;
             }
             int ok = cf_resolve_all(&m);
@@ -1058,9 +1059,9 @@ static void cf_tick(void) {
     }
     if (g_cf_note_at && t >= g_cf_note_at) {
         g_cf_note_at = 0;
-        if (!p) switched("Color filter: Off");
-        else if (g_cf_idx[p] < 0) notify("Color filter: %s not available", CF_PRESETS[p].name);
-        else switched("Color filter: %s %u%%", CF_PRESETS[p].name, cf_strength(CF_PRESETS, CF_N, p, s) * 10);
+        if (!p) switched("色彩滤镜：关闭");
+        else if (g_cf_idx[p] < 0) notify("色彩滤镜：%s 不可用", CF_PRESETS[p].name);
+        else switched("色彩滤镜：%s %u%%", CF_PRESETS[p].name, cf_strength(CF_PRESETS, CF_N, p, s) * 10);
     }
     if (f & CF_UI_SAVE) cf_cfg_save(p, s);
     int nb = cfg_index("No Bloom"), vars = cf_nvars(&CF_PRESETS[p], nb >= 0 && g_on[nb]), load = (int)p << 8 | vars;
@@ -1130,7 +1131,7 @@ static int fcr_set(int v) {
     uint32_t on = 0;
     if (!v && !phys_rw(g_base + FC_S + offsetof(struct fcst, on), &on, 4, 0) && on) {
         lg("Freecam row: off refused, the free camera is in use");
-        notify("Freecam is in use: R3 + D-pad Left first, then switch it off");
+        notify("自由视角正在使用中：请先按 R3 + 十字键左 退出，再将其关闭");
         return -2;                                         /* told the player already */
     }
     int r = v && !fc_place_ok() ? -1 : live_set("Freecam", v);
@@ -1228,10 +1229,10 @@ struct orow {
     int (*get)(void);          /* live row: the state in the game (-1 = not known); NULL = start row */
     int (*set)(int v);         /* live row: switch, 0 = done, -2 = refused and the player was told why */
 };
-static const char *const OR_FPS[] = { "30 FPS (the game's)", "60 FPS", "40 FPS" };
-static const char *const OR_RES[] = { "1440p (the game's)", "1080p", "720p" };
-static const char *const OR_PRO[] = { "off", "with PSSR", "with TAA" };
-static const char *const OR_MENU[] = { "on (the game's)", "off", "off, the radio plays on" };
+static const char *const OR_FPS[] = { "30 FPS（游戏原版）", "60 FPS", "40 FPS" };
+static const char *const OR_RES[] = { "1440p（游戏原版）", "1080p", "720p" };
+static const char *const OR_PRO[] = { "关闭", "启用 PSSR", "启用 TAA" };
+static const char *const OR_MENU[] = { "游戏原版", "关闭", "关闭（电台继续播放）" };
 static const struct orow OROWS[] = {
     { OWNTOG_TITLE_23, OWNTOG_VAL_23, "vip_frame_rate", "Frame rate", { "60 FPS", "40 FPS" }, OR_FPS, NULL, NULL },
     { OWNTOG_TITLE_24, OWNTOG_VAL_24, "vip_120hz", "120 Hz", { "120 Hz" }, NULL, NULL, NULL },
@@ -1302,7 +1303,7 @@ static int or_store(const struct orow *r, int v, int live) {   /* 0 = settings.t
     }
     return bad;
 }
-static const char *or_val(const struct orow *r, int v) { return r->vals ? r->vals[v] : v ? "on" : "off"; }
+static const char *or_val(const struct orow *r, int v) { return r->vals ? r->vals[v] : v ? "开启" : "关闭"; }
 static void orow_tick(void) {
     cfg_follow(sizeof GROUPS / sizeof GROUPS[0]);
     for (int i = 0; i < NOR; i++) {
@@ -1330,7 +1331,7 @@ static void orow_tick(void) {
         if (g_own_gone) return;                            /* the game closed meanwhile: the row is not put back either */
         if (failed) {                                      /* not switched: the row goes back */
             lg("%s row: %s %s (state %d)", r->name, or_val(r, (int)v), failed == -2 ? "not possible right now" : "FAILED", cur);
-            if (failed != -2) notify("%s: not switched (see payload.log)", r->name);
+            if (failed != -2) notify("%s：未切换（见 payload.log）", zh_name(r->name));
             int back = r->get ? r->get() : cur;
             v = (uint32_t)(back < 0 ? g_or_last[i] : back);
             phys_rw(g_base + r->val, &v, 4, 1);
@@ -1341,14 +1342,14 @@ static void orow_tick(void) {
         check_row(r->name, or_val(r, (int)v));
         int w = or_store(r, (int)v, r->get != NULL);
         lg("%s row: %s%s%s", r->name, or_val(r, (int)v), r->get ? "" : " from the next game start", w ? " (settings.txt NOT written)" : "");
-        if (w) notify("%s %s, but settings.txt was not written (see payload.log)", r->name, or_val(r, (int)v));
-        else if (r->get) switched("%s %s", r->name, or_val(r, (int)v));
+        if (w) notify("%s：%s，但 settings.txt 未写入（见 payload.log）", zh_name(r->name), or_val(r, (int)v));
+        else if (r->get) switched("%s：%s", zh_name(r->name), or_val(r, (int)v));
         else if (!v && !strcmp(r->cfg[0], "Unlock hidden settings")) {
             int ri = cfg_index("Custom radio");
-            notify("LEONIDA tabs off from the next game start%s. Unlock hidden settings=1 in settings.txt brings them back.",
-                   ri >= 0 && g_cfg[ri] ? " (Custom radio on keeps them)" : "");
-        } else if (!v && !strcmp(r->cfg[0], "Uncensored") && uc_here()) notify("Uncensored off from the next game start. A save you load then loses its items.");
-        else notify("%s %s from the next game start%s", r->name, or_val(r, (int)v), hz_hint(r->cfg[0], (int)v));
+            notify("LEONIDA 标签页将在下次启动游戏时关闭%s。在 settings.txt 中设置 Unlock hidden settings=1 即可恢复。",
+                   ri >= 0 && g_cfg[ri] ? "（自定义电台开启时会保留标签页）" : "");
+        } else if (!v && !strcmp(r->cfg[0], "Uncensored") && uc_here()) notify("无删减将在下次启动游戏时关闭。届时读取的存档会丢失相关物品。");
+        else notify("%s：%s，下次启动游戏时生效%s", zh_name(r->name), or_val(r, (int)v), hz_hint(r->cfg[0], (int)v));
     }
 }
 /* ---- LEONIDA > Camera > "Third Person FOV" (uint 0..74): the First Person FOV row's mapping, 0 = Off = 100 %, else
@@ -1381,7 +1382,7 @@ static void tpfov_tick(int pct) {
     if (g_cave) return;                                    /* fov_tick applies it and notifies */
     int fi = cfg_index("FOV");
     if (fi >= 0 && !g_cfg[fi]) { g_cfg[fi] = 1; if (cfg_set("FOV", 1)) lg("  settings.txt NOT written"); }
-    notify("Third person FOV %d%% (not used while Ultrawide is on; else from the next game start)", want);
+    notify("第三人称视野 %d%%（超宽屏开启时不生效；否则下次启动游戏时生效）", want);
 }
 /* ---- LEONIDA PLAY > Gore > "Dismemberment" (uint 0..100): 0 = the game's own chance (gDM out), else a weapon hit takes a limb
    off with at least that chance in percent. The value is kept in dismemberment.txt (no file = 0) and applied once per
@@ -1417,7 +1418,7 @@ static void dm_tick(void) {
         g_dm = r ? 0 : (int)v;
         g_dm_refused = r ? v : 0;
         if (v) lg("Dismemberment: %u%%%s", v, r ? " NOT applied (bytes not as expected)" : "");
-        if (r) notify("Dismemberment: not switched on (see payload.log)");
+        if (r) notify("肢解：未启用（见 payload.log）");
     }
     if (g_dm > 0) {
         float c = 0;
@@ -1435,11 +1436,11 @@ static void dm_tick(void) {
     phys_rw(g_base + OWNTOG_VAL_44, &v, 4, 1);
     g_dm = g_dm_row = (int)v;
     if (!r) g_dm_refused = 0;
-    if (r) { lg("Dismemberment row: FAILED (bytes not as expected)"); notify("Dismemberment: not switched (see payload.log)"); return; }
+    if (r) { lg("Dismemberment row: FAILED (bytes not as expected)"); notify("肢解：未切换（见 payload.log）"); return; }
     int w = dm_save(v);
     check_row("Dismemberment", v ? "changed" : "off");
     lg("Dismemberment row: %u%%%s", v, w ? " (" DM_FILE " NOT written)" : "");
-    if (v) switched("Dismemberment %u%%", v); else switched("Dismemberment off (the game's own chance)");
+    if (v) switched("肢解 %u%%", v); else switched("肢解关闭（使用游戏原本的概率）");
 }
 static void rows_tick(void) {
     tog_tick();
@@ -1553,8 +1554,8 @@ static void own_tick(void) {
             int ta = tab_area(g_base, &at, &byte);
             if (ta) {
                 lg("LEONIDA tabs skipped (unreadable or occupied, rva %x byte %02x)", at, byte);
-                tab_why = ta < 0 ? "its memory could not be read"
-                        : "another mod uses its memory";
+                tab_why = ta < 0 ? "其内存无法读取"
+                        : "其他 mod 占用了它的内存";
                 bad++; continue;
             }
         }
@@ -1573,9 +1574,9 @@ static void own_tick(void) {
             lg("%s: SKIPPED (own memory block %s, state %d)", g->name, g_own ? "there" : "not made", st);
             if (g->l == g_names && g_own) {
                 int other = st == S_MIXED && tab_other_build(g_base);
-                tab_why = st != S_MIXED ? "its memory could not be read or written"
-                        : other ? "the tab of another Leonida version is in this game. Restart GTA VI to get this one"
-                        : "another mod changed its memory";
+                tab_why = st != S_MIXED ? "其内存无法读写"
+                        : other ? "本局游戏中存在另一个 Leonida 版本的标签页，重启 GTA VI 后可换用本版本"
+                        : "其他 mod 修改了它的内存";
                 if (other) check_left(g->name, "the tab of another Leonida version is in this game, until the next start of the game");
             }
             bad++; continue;
@@ -1586,15 +1587,15 @@ static void own_tick(void) {
     }
     if (g_stations_ready && radio_wanted()) radio_attach();   /* the station, playback and controls need no tab */
     if (ok) { memset(g_tog_last, 0xff, sizeof g_tog_last); memset(g_or_last, 0xff, sizeof g_or_last); }   /* LEONIDA rows show the new state */
-    if (!g_own && tab_on) notify("LEONIDA tabs not available this game: %s, so the mods that use its memory block are off "
-                                 "too (see payload.log).%s", g_ol_taken ? "another mod's code (a cheat?) is in the place its loader needs"
-                                                                      : guest_in_game() ? "another mod, loaded before Leonida, took the memory the game had left"
-                                                                      : "its memory block could not be made",
-                                 !g_ol_taken && guest_in_game() ? " Load Leonida first." : "");
-    else if (!g_own) notify("own memory block failed (see payload.log): the mods that use it are off this game.");
-    else if (tab_why) notify("LEONIDA tabs not available this game: %s.%s", tab_why,
-                             bad > 1 ? " Some other patches could not be added either (see payload.log)." : "");
-    else if (bad) notify("%d patches could not be added (see payload.log)", bad);
+    if (!g_own && tab_on) notify("本局游戏 LEONIDA 标签页不可用：%s，因此依赖其内存块的功能也已关闭（见 payload.log）。%s",
+                                 g_ol_taken ? "其加载器需要的位置被其他 mod 的代码（作弊？）占用"
+                                            : guest_in_game() ? "先于 Leonida 加载的其他 mod 占用了游戏剩余的内存"
+                                            : "无法创建其内存块",
+                                 !g_ol_taken && guest_in_game() ? " 请先加载 Leonida。" : "");
+    else if (!g_own) notify("自身内存块创建失败（见 payload.log）：依赖它的功能在本局游戏中已关闭。");
+    else if (tab_why) notify("本局游戏 LEONIDA 标签页不可用：%s。%s", tab_why,
+                             bad > 1 ? " 还有些补丁也无法添加（见 payload.log）。" : "");
+    else if (bad) notify("有 %d 个补丁无法添加（见 payload.log）", bad);
 }
 static void fov_tick(void) {
     int t, p;
@@ -1613,7 +1614,7 @@ static void fov_tick(void) {
     if (!g_game || !g_cave || (t == g_mem_t && p == g_mem_p)) return;
     int first = !g_mem_t, tch = t != g_mem_t;
     if (!fov_write(t, p)) {
-        if (!first && tch) switched("FOV %d%%", t);   /* fov.txt edit while playing (the FP row notifies itself) */
+        if (!first && tch) switched("视野 %d%%", t);   /* fov.txt edit while playing (the FP row notifies itself) */
         lg("FOV: third person %d%%, first person %d%%", t, p);
     } else { g_mem_t = t; g_mem_p = p; }                           /* failed: do not retry every second */
 }
@@ -1746,8 +1747,8 @@ static int patch_game(uint64_t base, int n) {
                    " changed, the slot's update stays open and blocks the suspend at Close Game (SYSTEM_SUSPEND_BLOCK_TIMEOUT,"
                    " CE-108255-1).%s The next GTA start is covered.", g->name, uc_lost() ? "" : " Save before closing.");
                 /* with Uncensored lost the player is asked to close now: saving first would take the items out of the save */
-                if (!uc_lost() && g_found_running) late_note("Close Game may crash (save first)");
-                else if (!uc_lost()) notify("the Close game fix came %lld s after GTA started: Close Game may end in CE-108255-1, save first", (long long)(w.close_age / 1000));
+                if (!uc_lost() && g_found_running) late_note("关闭游戏可能崩溃（请先存档）");
+                else if (!uc_lost()) notify("关闭游戏修复在 GTA 启动 %lld 秒后才生效：关闭游戏可能报 CE-108255-1，请先存档", (long long)(w.close_age / 1000));
             }
             continue;
         }
@@ -1762,7 +1763,7 @@ static int patch_game(uint64_t base, int n) {
             if (!g_hz_off) ok++;
             else {
                 lg("%s: not this launch (%s)", g->name, g_hz_off);
-                if (g_hz_off == HZ_LATE && !g_again) late_note("no 120 Hz");   /* again: it may have been on all the time, so the log only */
+                if (g_hz_off == HZ_LATE && !g_again) late_note("120 Hz 未启用");   /* again: it may have been on all the time, so the log only */
             }
             continue;
         }
@@ -1786,8 +1787,8 @@ static int patch_game(uint64_t base, int n) {
             if (g_again && (!g_hz_off || g_hz_off == HZ_LATE)) { lg("%s: waits for the next start", g->name); g_waits |= !g_hz_off; g_rate_told = 1; continue; }
             if (!g_hz_off) { lg("%s: later, once 120 Hz is on (at 60 Hz it would run at 20 FPS)", g->name); g_40_wait = 1; later++; continue; }
             fps40_left_out(g_hz_off);
-            if (g_hz_off == HZ_LATE) late_note("no 40 FPS");
-            else notify("40 FPS left out: it needs 120 Hz (%s). The game runs at 30.", g_hz_off);
+            if (g_hz_off == HZ_LATE) late_note("40 FPS 未启用");
+            else notify("已跳过 40 FPS：它需要 120 Hz（%s）。游戏将以 30 FPS 运行。", g_hz_off);
             continue;
         }
         if (w.st[i] == S_MIXED && w.taken[i]) {
@@ -1816,13 +1817,13 @@ static int patch_game(uint64_t base, int n) {
             if (frame_data_ok()) phys_rw(base + FRAME_US, &us, 4, 1);
         }
     }
-    if (skipped) notify("%d patches in place, %d skipped (see /data/leonida-ee/payload.log)", ok + already, skipped);
-    else if (!ok && already) notify("%d patches already in place (an earlier run patched this game)", already);
-    else notify("%d patches applied", ok + already);
+    if (skipped) notify("已应用 %d 个补丁，跳过 %d 个（见 /data/leonida-ee/payload.log）", ok + already, skipped);
+    else if (!ok && already) notify("%d 个补丁已存在（之前的运行已修改过此游戏）", already);
+    else notify("已应用 %d 个补丁", ok + already);
     lg("done: %d applied, %d already, %d skipped, %d later", ok, already, skipped, later);
     taken_tell();
-    if (g_waits) notify("Some rows count only from the next start of GTA VI");
-    if (g_late_note[0]) notify("started after GTA, so %s. See payload.log.", g_late_note);   /* the PS5 toast is short */
+    if (g_waits) notify("部分选项需等到下次启动 GTA VI 才生效");
+    if (g_late_note[0]) notify("在 GTA 启动后才加载，因此%s。见 payload.log。", g_late_note);   /* the PS5 toast is short */
     return 0;
 }
 
@@ -1869,9 +1870,9 @@ static void play_game(pid_t pid, uint64_t base, uint64_t cr3) {
         if (look) {
             if (held) kill(pid, SIGCONT);
             if (proc_cr3(pid) != g_cr3) return;
-            if (look == LOOK_OLDER) notify("Leonida 1.2.0 has already changed this GTA VI. Take 1.2.0 out of the autoload list and restart GTA VI.");
-            else notify("this GTA VI is not as expected in several places, so nothing was changed. Take other mods and older versions "
-                   "of Leonida out, then restart the console (see payload.log).");
+            if (look == LOOK_OLDER) notify("Leonida 1.2.0 已经修改过此 GTA VI。请将 1.2.0 从自动加载列表中移除，然后重启 GTA VI。");
+            else notify("此 GTA VI 有多处与预期不符，因此未做任何修改。请移除其他 mod 和旧版 "
+                   "Leonida，然后重启主机（见 payload.log）。");
             uc_tell();
             while (find_gta() == pid) usleep(100000);
             return;
@@ -1889,7 +1890,7 @@ static void play_game(pid_t pid, uint64_t base, uint64_t cr3) {
     g_base = base;
     if (!g_uc.in_at) uc_tell();                                /* patch_game may wait up to a minute for the game's code */
     g_hz_hook = hz_installed();
-    if (!g_hz_off && !g_hz_hook) g_hz_off = "screen hook unavailable";
+    if (!g_hz_off && !g_hz_hook) g_hz_off = "屏幕 hook 不可用";
     if (!patch_game(base, ng)) game_loop(pid, base, fovg);
     uc_end();
 }

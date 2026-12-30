@@ -15,7 +15,7 @@
 #define TEST_WORDS (TEST_ROUTE == 2 ? "every GTA VI is taken for one whose code the console locks" : \
                     "GTA VI's code is asked for through mdbg first, on any firmware")
 
-#define UNREAD_WORDS "could not read the code of this GTA VI, so nothing was changed (see payload.log)."
+#define UNREAD_WORDS "无法读取此 GTA VI 的代码，因此未做任何修改（见 payload.log）。"
 #define ASK_FW      0x14000000u
 #define ASK_MS      30000        /* no less patient than below 14.00 (4000 looks): a copy that is only slow is not refused */
 #define ASK_FAST_MS 3000         /* so long it is asked every 5 ms, then every 100 ms */
@@ -101,8 +101,8 @@ static const struct game_core *identify_game(pid_t pid, uint64_t *base) {
             lg("GTA VI %s pid %d left alone: the console does not hand out its code (mdbg %s, %d looks in %lld ms)", g_gta_title, pid,
                got == WINDOW_LOCKED ? "says done and copies nothing" : "refuses", looks, (long long)(now_ms() - begin));
             if (got == WINDOW_LOCKED)
-                notify("this firmware locks the code of a PS Store copy of GTA VI, and this looks like one. Leonida left the game alone, "
-                       "nothing was changed. PS Store copies are not supported on this firmware.");
+                notify("此固件会锁定 PS Store 版 GTA VI 的代码，而这个游戏看起来就是 PS Store 版。Leonida 没有改动游戏，"
+                       "未做任何修改。此固件不支持 PS Store 版。");
             else notify(UNREAD_WORDS);                /* an error is not the sign of a locked copy */
             return NULL;
         }
@@ -120,8 +120,8 @@ static const struct game_core *identify_game(pid_t pid, uint64_t *base) {
     if (result == GAME_UNREADABLE)
         notify(UNREAD_WORDS);
     else
-        notify("this GTA VI (%s) is a version Leonida " VERSION " does not know, or another mod changed its code: nothing was "
-               "changed. It is for GTA VI %s.", g_gta_title, known);
+        notify("此 GTA VI（%s）是 Leonida " VERSION " 不认识的版本，或代码被其他 mod 修改过：未做任何修改。"
+               "本版本适用于 GTA VI %s。", g_gta_title, known);
     return NULL;
 }
 #endif

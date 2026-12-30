@@ -5,12 +5,13 @@
    switched on only with one of the two chosen, and should the chosen one not go in, the step alone is made small (speed_right). */
 #ifndef LEONIDA_FRAME_RATE_H
 #define LEONIDA_FRAME_RATE_H
+#include "zh_names.h"
 
 static int g_hz_state; static int64_t g_hz_t0; static uint32_t g_hz_seen[6];
 static const char *g_hz_off;   /* why 120 Hz cannot come on in this launch; NULL = it can (or not known yet) */
-static const char HZ_LATE[] = "the payload started after GTA";   /* g_hz_off when the late load itself is the reason */
-static const char HZ_30[] = "neither 60 nor 40 FPS is on, and the game's own 30 FPS stays at 60 Hz";
-static const char HZ_THEIRS[] = "another mod sets the frame rate";
+static const char HZ_LATE[] = "payload 在 GTA 启动后才加载";   /* g_hz_off when the late load itself is the reason */
+static const char HZ_30[] = "60 FPS 和 40 FPS 都未开启，游戏自带的 30 FPS 保持在 60 Hz";
+static const char HZ_THEIRS[] = "其他 mod 设置了帧率";
 static int g_hz_hook;          /* our hook was in this game when it was patched, from this run or an earlier one */
 static int g_40_wait;          /* 40 FPS waits for 120 Hz (fps40_in) */
 static int g_rate_told;        /* the player knows that 60 or 40 FPS is not in, or it is in */
@@ -30,7 +31,7 @@ static void rate_new_game(uint64_t base) {             /* before the hook goes i
     uint64_t slot = 0;
     g_hz_off = NULL; g_hz_hook = g_40_wait = g_rate_told = g_steps = g_fast = 0;
     memset(&g_shown, 0, sizeof g_shown);
-    if (!hz_wanted()) g_hz_off = "120 Hz is off in settings.txt";
+    if (!hz_wanted()) g_hz_off = "settings.txt 中 120 Hz 已关闭";
     /* a game that an earlier run put the hook in has 120 Hz already, whatever is chosen now */
     else if (rate_chosen() < 0 && (phys_rw(base + HZ_GOT, &slot, 8, 0) || slot != base + HZ_CAVE)) g_hz_off = HZ_30;
 }
@@ -55,7 +56,7 @@ static int rate_theirs(int slot_taken) {
     }
     g_hz_off = HZ_THEIRS; g_rate_told = 1;
     lg("%s: another mod sets the frame rate, so it and 120 Hz are left to that mod", GROUPS[i].name);
-    notify("Another mod sets the frame rate: Leonida leaves it and 120 Hz to it");
+    notify("其他 mod 设置了帧率：Leonida 不干预帧率和 120 Hz，交由它处理");
     return 1;
 }
 
@@ -169,7 +170,7 @@ static void hz_failed(const char *why) {
     if (!g_40_wait) return;
     g_40_wait = 0;
     fps40_left_out(why);
-    notify("120 Hz did not come on (%s): 40 FPS left out, the game runs at 30", why);
+    notify("120 Hz 未生效（%s）：已跳过 40 FPS，游戏将以 30 FPS 运行", why);
 }
 /* For the log: what the console said at each opening of the screen, once per answer. The second opening asks nothing when it gets the
    screen of the first (hzkeep.asm), so that the output changes once. */
@@ -183,21 +184,21 @@ static void hz_answer(const uint32_t *r) {
 static void hz_tick(void) {
     if (!hz_wanted() || g_hz_state > 2) return;
     if (g_hz_off) { g_hz_state = 3; return; }   /* decided at game start (late load, or an earlier run's result) */
-    if (g_hz_state < 2 && !hz_installed()) { hz_failed("screen hook missing or changed"); return; }
+    if (g_hz_state < 2 && !hz_installed()) { hz_failed("屏幕 hook 缺失或已改变"); return; }
     if (g_hz_state == 0) { g_hz_state = 1; g_hz_t0 = now_ms(); memset(g_hz_seen, 0, sizeof g_hz_seen); return; }
     uint32_t r[6];                                                  /* stat, r1, r2, handle, openings, the first screen's handle */
     if (phys_rw(g_base + HZ_S + 24, r, sizeof r, 0)) return;
     if (r[0]) hz_answer(r);
     if (g_hz_state == 2) { check_value("120 Hz", r[0] == 1, "screen opened %u time(s), result 0x%x", r[4], r[2]); return; }
     int64_t looked = now_ms() - g_hz_t0;
-    if (!r[0]) { if (looked > 60000) { lg("120 Hz: Open never ran"); hz_failed("the game did not open its screen through the hook"); } return; }
+    if (!r[0]) { if (looked > 60000) { lg("120 Hz: Open never ran"); hz_failed("游戏没有通过 hook 打开屏幕"); } return; }
     if (r[0] != 1 && looked < HZ_ASKS_MS) return;                   /* refused at the first opening: the second one asks again */
     g_hz_state = 2;
-    if (r[0] != 1) { lg("120 Hz: not supported by this display, staying at 60 Hz"); hz_failed("the display does not take 120 Hz"); return; }
+    if (r[0] != 1) { lg("120 Hz: not supported by this display, staying at 60 Hz"); hz_failed("显示器不支持 120 Hz"); return; }
     /* 40 FPS goes in now, with its lock of 3 vblanks = 40 at 120 Hz (as with PS Patch System 120 Hz forced); 60 FPS
        gets hz_pacing() */
     lg("120 Hz: on");
-    notify("120 Hz on");
+    notify("120 Hz 已开启");
     hz_pacing();
     fps40_in();
 }
@@ -279,8 +280,8 @@ static void rate_tick(void) {                          /* once a second, after h
     g_rate_told = 1;
     if (st == S_DONE || (!on && GROUPS[i].l != g40)) return;   /* 60 FPS missing at 60 Hz: patch_game counted it as skipped */
     lg("%s: not in this game (state %d), 120 Hz %s, speed %s", GROUPS[i].name, st, on ? "on" : "off", right ? "right" : "NOT known");
-    if (!on) notify("40 FPS could not go in. See payload.log.");
-    else if (right) notify("%s could not go in. The speed of the game stays right. See payload.log.", GROUPS[i].name);
-    else notify("%s could not go in, and GTA VI may run too fast. If it does, turn 120 Hz off and restart it.", GROUPS[i].name);
+    if (!on) notify("40 FPS 未能应用，见 payload.log。");
+    else if (right) notify("%s 未能应用，游戏速度保持正常。见 payload.log。", zh_name(GROUPS[i].name));
+    else notify("%s 未能应用，GTA VI 可能运行过快。如果出现这种情况，请关闭 120 Hz 并重启游戏。", zh_name(GROUPS[i].name));
 }
 #endif

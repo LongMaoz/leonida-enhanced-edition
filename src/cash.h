@@ -405,7 +405,7 @@ static void ca_op_drop(void) {            /* no press comes any more; the amount
     if (g_ca.op.phase == OP_PRESS) ca_size_clear();
     g_ca.op.phase = OP_NONE;
     if (g_ca.op.typed && g_ca.pk.amount != g_ca.op.goal)
-        notify("$%d was not entered. The amount is $%d.", (int)g_ca.op.goal, (int)g_ca.pk.amount);
+        notify("未能输入 $%d，金额仍为 $%d。", (int)g_ca.op.goal, (int)g_ca.pk.amount);
 }
 static void ca_op_end(int64_t t) { ca_op_drop(); g_ca.done_ms = t; ca_mask(ca_base_mask()); }
 static void ca_op_start(const struct ca_pick *p, int64_t by, const struct ca_st *s, int64_t t) {
@@ -429,7 +429,7 @@ static void ca_stop(const char *why) {
     /* a direction the game did not see come up would make its own next step a large one */
     if (g_ca.pk.kind == CA_ATM && !ca_rd(g_ca.pk.obj, &cls, 8) && ca_is_screen(cls)) ca_wr32(g_ca.pk.obj + CA_AT_DIR, 0);
     if (g_ca.kp.step == KP_ASKED) ca_kp_withdraw();
-    if (g_ca.kp.step && g_ca.kp.typed >= 0) notify("$%d was not entered. The amount did not change.", (int)g_ca.kp.typed);
+    if (g_ca.kp.step && g_ca.kp.typed >= 0) notify("未能输入 $%d，金额未变。", (int)g_ca.kp.typed);
     g_ca.kp.step = KP_NONE;
     if (ca_set_active(0)) lg("ATM cash steps: the hook's own dead man gives the input back within a few seconds");
     lg("ATM cash steps: picker %s (amount $%d, opened at $%d, %d steps)", why, (int)g_ca.pk.amount, (int)g_ca.open_amt, g_ca.steps);
@@ -535,11 +535,11 @@ static void ca_kp_enter(const struct ca_st *s, int64_t t) {
     g_ca.keys = (struct ca_buttons){0}; g_ca.done_ms = g_ca.seq_ms = t; g_ca.pk = p;
     if (v >= 0 && (v < p.min || v > p.max)) {
         lg("ATM cash steps: $%d typed, outside $%d..$%d: nothing changed", (int)v, (int)p.min, (int)p.max);
-        notify("$%d is not between $%d and $%d. The amount stays at $%d.", (int)v, (int)p.min, (int)p.max, (int)p.amount);
+        notify("$%d 不在 $%d 到 $%d 之间，金额保持 $%d。", (int)v, (int)p.min, (int)p.max, (int)p.amount);
     } else if (v >= 0) {
         ca_op_start(&p, (int64_t)v - p.amount, s, t);
         if (g_ca.op.phase) { g_ca.op.typed = 1; g_ca.op.again = CA_KP_AGAIN; return; }
-        if (v != p.amount) notify("$%d was not entered. The amount stays at $%d.", (int)v, (int)p.amount);
+        if (v != p.amount) notify("未能输入 $%d，金额保持 $%d。", (int)v, (int)p.amount);
     }
     ca_mask(ca_base_mask());
 }
@@ -575,7 +575,7 @@ static void ca_kp_tick(int64_t t) {
         }
         if (kb.state == 1 && !ca_rd(g_base + CA_KB_TEXT, text, sizeof text)) g_ca.kp.typed = ca_typed(text);
         lg("ATM cash steps: number pad closed (state %u, $%d)", kb.state, (int)g_ca.kp.typed);
-        if (text[0] && g_ca.kp.typed < 0) notify("That is not a whole number. The amount stays at $%d.", (int)g_ca.pk.amount);
+        if (text[0] && g_ca.kp.typed < 0) notify("这不是整数，金额保持 $%d。", (int)g_ca.pk.amount);
         ca_kp_let_go(t);
         return;
     }
@@ -678,8 +678,8 @@ static void ca_tick(void) {
     g_ca.op.phase = OP_NONE; g_ca.seq_ms = t;
     const struct ca_screen *n = &CA_SCREENS[g_ca.pk.kind];
     if (!(g_ca.hint_shown >> g_ca.pk.kind & 1)) {
-        notify("%s steps\nD-pad Left / Right $%d, L1 / R1 $%d, L2 / R2 $%d%s", n->name, (int)n->step[0], (int)n->step[1], (int)n->step[2],
-               ca_base_mask() & CA_TRIANGLE ? "\nTriangle: type the amount" : "");
+        notify("%s 现金步进\n十字键 左 / 右 $%d，L1 / R1 $%d，L2 / R2 $%d%s", n->name, (int)n->step[0], (int)n->step[1], (int)n->step[2],
+               ca_base_mask() & CA_TRIANGLE ? "\n三角键：输入金额" : "");
         g_ca.hint_shown |= 1 << g_ca.pk.kind;
     }
     lg("ATM cash steps: %s %spicker open at %llx (amount $%d, range $%d..$%d)", n->name,

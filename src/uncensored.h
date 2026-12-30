@@ -26,8 +26,8 @@ static int uc_lost(void) {
 }
 /* Said by itself and early, so that the player can close the game before it loads a save. */
 static void uc_tell(void) {
-    if (uc_lost()) notify("Uncensored is not on this time, and a save you load now loses its items. Close GTA now and start it again. "
-                          "If this comes back, see payload.log.");
+    if (uc_lost()) notify("无删减本次未生效，现在读取的存档会丢失相关物品。请立即关闭 GTA 并重新启动。"
+                          "如果反复出现，请查看 payload.log。");
 }
 /* called right after the game appeared, with the game stopped (SIGSTOP); resumes it briefly while its code loads */
 static void uc_install(pid_t pid, uint64_t base) {

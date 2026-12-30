@@ -23,7 +23,7 @@ static int mkr_set(int v) {
     if (v && mk_read(&p)) { lg("More map markers row: the game's map icons are not as we know them"); return -1; }
     if (v && p.size - p.used < MK_ROOM) {
         lg("More map markers row: on refused, %u of %u map icons are in use", p.used, p.size);
-        notify("More Map Markers stays off: the game has only %u map icons left", p.size - p.used);
+        notify("更多地图标记保持关闭：游戏只剩 %u 个地图图标空位", p.size - p.used);
         return -2;
     }
     g_mk.room = 1;
@@ -52,6 +52,6 @@ static void mk_tick(void) {
     check_none("More map markers");
     check_left("More map markers", "the game has too few map icons left, or they are not as we know them");
     if (there) lg("More map markers: off, %u of %u map icons are in use", p.used, p.size); else lg("More map markers: off, the game's map icons are not as we know them");
-    notify("More Map Markers off: the game has no map icons to spare. The markers you have stay");
+    notify("更多地图标记已关闭：游戏没有多余的地图图标位了。你已有的标记会保留。");
 }
 #endif

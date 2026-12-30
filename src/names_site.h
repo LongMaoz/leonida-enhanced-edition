@@ -45,6 +45,6 @@ static void names_site_reset(uint64_t base) {
     if (memcmp(site, CAP_SITE_NEW, 8)) return;
     if (!names_site_set(base, 0)) { lg("Radio: an earlier run's name capture was still on the text lookup site: back to the names jump"); return; }
     lg("Radio: the name capture of another Leonida version is on the text lookup site: left there");
-    notify("Another Leonida version is still in this game. Restart GTA VI to use this one.");
+    notify("此游戏中仍残留另一个 Leonida 版本。请重启 GTA VI 后再使用本版本。");
 }
 #endif

@@ -60,8 +60,8 @@ static void safe_begin(void) {
         safe_only_tab();
         lg("Safe start: the last start did not reach %d s of play and was not closed: only the LEONIDA tabs and the Close game fix this time, mark %s",
            SAFE_PLAY_S, r ? "NOT removed" : "removed");
-        notify("GTA VI crashed at its last start, or the console went off. This time only the LEONIDA tabs and the Close Game Fix "
-               "are on. Your options are back at the next start.");
+        notify("GTA VI 上次启动时崩溃，或主机断电。本次只启用 LEONIDA 标签页和关闭游戏修复。"
+               "其他选项会在下次启动时恢复。");
         return;
     }
     safe_mark();

@@ -8,6 +8,7 @@
    Included by vipatch.c after weather_runtime.h; the decisions are tested in tests/test_world_rows.c. */
 #ifndef LEONIDA_WORLD_ROWS_H
 #define LEONIDA_WORLD_ROWS_H
+#include "zh_names.h"
 #include "data_world.h"
 
 #include "weather_runtime.h"
@@ -120,8 +121,8 @@ static int row_changed(struct row_pick *p, uint32_t v) {
 static const char *const WR_KEY[WR_N] = { NULL, "am_sunny", "am_clouds", "am_haze_su", "am_overcast", "am_fog",
     "am_veryfoggy", "am_drizzle", "am_shower_thick_sp", "am_rain", "am_heavyrain", "am_thunder_storm",
     "am_tropical_storm", "am_hurricane" };
-static const char *const WR_NAME[WR_N] = { "the game's weather", "Sunny", "Clouds", "Summer haze", "Overcast", "Fog",
-    "Thick fog", "Drizzle", "Light rain", "Rain", "Heavy rain", "Rain and thunder", "Thunderstorm", "Hurricane" };
+static const char *const WR_NAME[WR_N] = { "剧情", "晴朗", "多云", "夏日薄霾", "阴天", "雾",
+    "浓雾", "毛毛雨", "小雨", "雨", "大雨", "雷阵雨", "雷暴", "飓风" };
 static const uint8_t WR_SKY[WR_N] = { [9] = SK_SKY, [10] = SK_SKY, [11] = SK_SKY | SK_RAIN, [12] = SK_SKY };
 static struct wr_state g_wr;
 static struct row_pick g_wr_row, g_td_row;
@@ -172,9 +173,9 @@ static void row_off(uint32_t val, const char *name, const char *why) {
     uint32_t z = 0;
     cf_pwr(NULL, g_base + val, &z, 4);
     lg("%s row: not available: %s", name, why);
-    notify("%s: not available, %s", name, why);
+    notify("%s：不可用，%s", zh_name(name), why);
 }
-#define WR_TAKEN "another mod changed the game's weather code"
+#define WR_TAKEN "其他 mod 修改了游戏的天气代码"
 /* A request: its fields first, the word the game waits for last. */
 static int wr_ask(int type, int expect, const struct wr_ask *k) {
     int32_t f[2] = { type, expect };
@@ -227,7 +228,7 @@ static void weather_row(const struct wr_box *b) {
     weather_names();
     if (row_changed(&g_wr_row, (uint32_t)row)) {
         lg("Weather row: %s", WR_NAME[row]);
-        if (!row) switched("Weather: %s", WR_NAME[0]);
+        if (!row) switched("天气：%s", WR_NAME[0]);
         g_wr_told = g_wr_shown = 0;
     }
     if (b->req) return;                            /* the last request waits for the game's next weather update */
@@ -236,7 +237,7 @@ static void weather_row(const struct wr_box *b) {
     struct wr_view v;
     if (g_wr_asked) {
         int done = b->sets != g_wr_sets;
-        if (done && (uint32_t)g_wr_asked == used && !g_wr_shown) { g_wr_shown = 1; switched("Weather: changing to %s", WR_NAME[used]); }
+        if (done && (uint32_t)g_wr_asked == used && !g_wr_shown) { g_wr_shown = 1; switched("天气：正在切换到%s", WR_NAME[used]); }
         else if (!done && !g_wr_refused) lg("Weather row: the game changed its weather at that moment: asked again later");
         g_wr_refused = !done;
         g_wr_asked = 0;
@@ -244,7 +245,7 @@ static void weather_row(const struct wr_box *b) {
     if (wr_view_read(&v, b)) return;               /* not loaded yet */
     int type = used ? wr_type(used) : -1;
     if (used && type == -1) return;                /* the weather table is being loaded */
-    if (used && type < 0) { row_off(OWNTOG_VAL_46, WR_NAME[used], "this game does not have that weather"); g_wr_row.used = 0; return; }
+    if (used && type < 0) { row_off(OWNTOG_VAL_46, WR_NAME[used], "此游戏没有这种天气"); g_wr_row.used = 0; return; }
     enum wr_action a = wr_decide(&g_wr, &v, type);
     wr_sky(&v, type, used, a == WR_SET);
     if ((a == WR_BUSY) != g_wr_busy) {
@@ -256,7 +257,7 @@ static void weather_row(const struct wr_box *b) {
     if (g_wr_busy) g_wr_shown = 0;
     if (g_wr_busy && !g_wr_told) {
         g_wr_told = 1;
-        notify("Weather: the game sets its own now (a mission?). %s follows after it.", WR_NAME[used]);
+        notify("天气：当前由游戏自行控制（剧情任务？）。之后会恢复为%s。", WR_NAME[used]);
     }
     if (a == WR_WAIT || a == WR_BUSY) return;
     if (a == WR_FORGET) { wr_forget(&v, 0); return; }
@@ -280,7 +281,7 @@ static void time_row(void) {
     if (wr_hook(1)) { row_off(OWNTOG_VAL_47, "Time of Day", WR_TAKEN); g_td_row.used = 0; return; }
     if (cf_pwr(NULL, g_base + WR_BOX + offsetof(struct wr_box, time), &ask, 4)) { lg("Time of Day row: request not written"); return; }
     lg("Time of Day row: %02d:00", row);
-    switched("Time of day: %02d:00", row);
+    switched("时间：%02d:00", row);
 }
 #ifdef WR_LOOK_FIRST
 /* A version whose memory we could not look at ourselves: no request while its weather state does not look like one. */

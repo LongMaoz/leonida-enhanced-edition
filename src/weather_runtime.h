@@ -2,6 +2,7 @@
    WEATHER_OBSERVE reports intended changes without writing any of them. */
 #ifndef LEONIDA_WEATHER_RUNTIME_H
 #define LEONIDA_WEATHER_RUNTIME_H
+#include "zh_names.h"
 
 #include <stddef.h>
 #include <stdio.h>
@@ -205,8 +206,8 @@ static void wf_tick(void) {
     }
     wf_applied(&g_wf, action);
     lg("%s: %02d:%02d corrected %s", who, w.clock.hour, w.clock.minute, why[action]);
-    if (action == WF_SEASON) notify("Weather fix: %s", wf_story[w.step].name);
-    else if (action != WF_EXPIRED) notify("%s: released a weather lock a script left behind", who);
+    if (action == WF_SEASON) notify("天气修复：%s", wf_story[w.step].name);
+    else if (action != WF_EXPIRED) notify("%s：解除了脚本残留的天气锁定", zh_name(who));
 }
 
 /* Rain changes only the cloud record pointer. The names of the type and of its
