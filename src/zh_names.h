@@ -5,7 +5,23 @@
 #define LEONIDA_ZH_NAMES_H
 #include <string.h>
 
+static inline const char *zh_face(const char *s) {
+    static const char *const ZH_FACES[][2] = {
+    { "Cal", "卡尔" }, { "Brian", "布莱恩" }, { "Kent Paul", "肯特·保罗" }, { "Raul", "拉乌尔" },
+    { "Donnie", "唐尼" }, { "Dre'Quan", "德雷奎恩" }, { "Boobie", "波比" }, { "Skunk Ape", "臭鼬猿" },
+    { "Kirk", "柯克" }, { "Mandy", "曼迪" }, { "Vicki", "薇琪" }, { "Andrea", "安德莉娅" },
+    { "Roxy", "柔茜" }, { "Bae-Luxe", "贝拉克斯" }, { "Jason", "杰森" }, { "Lucia", "露西亚" },
+        { NULL, NULL }
+    };
+    for (int i = 0; ZH_FACES[i][0]; i++) if (!strcmp(ZH_FACES[i][0], s)) return ZH_FACES[i][1];
+    return s;
+}
 static inline const char *zh_name(const char *s) {
+    static const char *const ZH_AS[] = { "Jason as ", "Lucia as ", "Jason hair as ", "Jason beard as ", "Lucia hair as " };
+    for (size_t i = 0; i < sizeof ZH_AS / sizeof ZH_AS[0]; i++) {
+        size_t n = strlen(ZH_AS[i]);
+        if (!strncmp(s, ZH_AS[i], n)) return zh_face(s + n);
+    }
     static const char *const ZH_NAMES[][2] = {
     { "No Vignette", "关闭暗角" },
     { "No Dark Edges", "关闭暗边" },

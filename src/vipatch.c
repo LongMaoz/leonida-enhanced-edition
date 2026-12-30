@@ -1303,7 +1303,7 @@ static int or_store(const struct orow *r, int v, int live) {   /* 0 = settings.t
     }
     return bad;
 }
-static const char *or_val(const struct orow *r, int v) { return r->vals ? r->vals[v] : v ? "开启" : "关闭"; }
+static const char *or_val(const struct orow *r, int v) { return r->vals ? zh_name(r->vals[v]) : v ? "开启" : "关闭"; }
 static void orow_tick(void) {
     cfg_follow(sizeof GROUPS / sizeof GROUPS[0]);
     for (int i = 0; i < NOR; i++) {

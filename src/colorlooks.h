@@ -28,7 +28,7 @@ static const struct cf_prm CF_V_CLEAR[] = { CF_TINT(0.82f, 0.92f, 1.02f), CF_PHO
 static const struct cf_prm CF_V_ANDREAS[] = { CF_TINT(1.24f, 0.87f, 0.38f), CF_PHOTO(1.35f, 1.00f), CF_SHIFT(0.060f, 0.016f, -0.026f), {CF_BLOOM, 0.4f, 0} };
 static const struct cf_preset CF_PRESETS[] = {
   { "关闭", CF_GAME, 0, 0, NULL, 0 },
-  { "Vice 霓虹", CF_GAME, 0x31ff0742u, 10, NULL, 0 },
+  { "罪恶霓虹", CF_GAME, 0x31ff0742u, 10, NULL, 0 },
   { "迈阿密粉", CF_GAME, 0x1ed22753u, 8, NULL, 0 },
   { "墨西哥滤镜", CF_VARS, 0, 10, CF_V_MEXICO, CF_NV(CF_V_MEXICO) },
   { "黄金时刻", CF_GAME, 0xbe2a1262u, 10, NULL, 0 },

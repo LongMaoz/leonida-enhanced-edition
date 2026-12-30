@@ -57,7 +57,7 @@ def joaat(s):
 PAGE = 0xF2C8EDFE                 # LEONIDA, as in 1.2.0. The 1.2.0 rows are all in it (tab_other_build in vipatch.c knows a Leonida by them)
 PLAY = joaat("leonida_page_play")
 # (page number, key of the tab, key of its title, title). The first one's are 1.2.0's.
-TAB_HEADS = ((PAGE, joaat("vipatch"), "vip_tab", "LEONIDA"), (PLAY, joaat("leonida_play"), "leonida_tab_play", "LEONIDA 玩法"))
+TAB_HEADS = ((PAGE, joaat("vipatch"), "vip_tab", "LEONIDA"), (PLAY, joaat("leonida_play"), "leonida_tab_play", "LEONIDA PLAY"))
 # section: (label hash = joaat("vip_sec_<name>"), text, priority in its tab, the tab's page). Picture, Camera, Screen and Radio are 1.2.0 labels.
 SECTIONS = {name: (joaat("vip_sec_" + name), text, prio, page) for page, sections in (
     (PAGE, (("performance", "性能", 10), ("picture", "画面", 8), ("camera", "镜头", 7), ("screen", "屏幕", 6),
@@ -84,7 +84,7 @@ RETEXT = {
     0x06B41B53: ("vip_gyro_inv_x_desc", "左右转动手柄时，瞄准向相反方向移动。"),
     0x3B948517: ("vip_gyro_inv_y_desc", "上下倾斜手柄时，瞄准向相反方向移动。"),
     0x875C11E4: ("vip_no_motion_blur_text", "高速驾驶或转动镜头时移除动态模糊。关闭后，游戏自带的动态模糊强度会保留原值并重新生效。"),
-    0x24619EA2: ("vip_color_filter_text", "0 关闭，1 Vice 霓虹，2 迈阿密粉，3 墨西哥滤镜，4 黄金时刻，5 合成波，6 黑色电影，7 老电影，"
+    0x24619EA2: ("vip_color_filter_text", "0 关闭，1 罪恶霓虹，2 迈阿密粉，3 墨西哥滤镜，4 黄金时刻，5 合成波，6 黑色电影，7 老电影，"
                  "8 夜视，9 漂白，10 冷蓝，11 矩阵，12 鲜艳，13 深黑，14 青橙，15 80 年代褪色，16 棕褐，17 晴朗，18 圣安地列斯 PS2。"),
     0x9CE56C7B: ("vip_filter_strength_text", "0 = 各滤镜使用自身强度，1-10 = 10-100%。滤镜 1 到 11 由 SoftCastleCode 制作。"),
 }
@@ -155,7 +155,7 @@ ZH_OLD = {
     "Gyro Invert Y": "陀螺仪反转 Y",
     "Color Filter": "色彩滤镜",
     "0 Off, 1 Vice Neon, 2 Miami Pink, 3 Mexico Filter, 4 Golden Hour, 5 Synthwave, 6 Noir, 7 Old Film, 8 Night Vision, 9 Bleach, 10 Cold Blue, 11 Matrix. By SoftCastleCode.":
-        "0 关闭，1 Vice 霓虹，2 迈阿密粉，3 墨西哥滤镜，4 黄金时刻，5 合成波，6 黑色电影，7 老电影，8 夜视，9 漂白，10 冷蓝，11 矩阵。作者 SoftCastleCode。",
+        "0 关闭，1 罪恶霓虹，2 迈阿密粉，3 墨西哥滤镜，4 黄金时刻，5 合成波，6 黑色电影，7 老电影，8 夜视，9 漂白，10 冷蓝，11 矩阵。作者 SoftCastleCode。",
     "Filter Strength": "滤镜强度",
     "0 = each filter at its own strength, 1-10 = 10-100 %.": "0 = 各滤镜使用自身强度，1-10 = 10-100%。",
     "No Camera Shake": "关闭镜头抖动",
@@ -257,24 +257,24 @@ ROWS = [
      "杰森和露西亚不去健身房时不再损失力量和体力。训练仍会正常生效。"
      "已经损失的部分不会恢复。", "rules", 0x3E0, 0),
     (48, "vip_jason_look", "杰森外观",
-     "0 = 关闭，1 = Cal，2 = Brian，3 = Kent Paul，4 = Raul，5 = Donnie，6 = Dre'Quan，7 = Boobie，"
-     "8 = Skunk Ape，9 = Kirk。让杰森拥有该角色的脸、头发、胡须、肤色、体型、身高和步态。"
-     "Kent Paul、Kirk：保持杰森的步态。读档后生效。不会存入存档。", "looks", 0x3E1, 9),
+     "0 = 关闭，1 = 卡尔，2 = 布莱恩，3 = 肯特·保罗，4 = 拉乌尔，5 = 唐尼，6 = 德雷奎恩，7 = 波比，"
+     "8 = 臭鼬猿，9 = 柯克。让杰森拥有该角色的脸、头发、胡须、肤色、体型、身高和步态。"
+     "肯特·保罗、柯克：保持杰森的步态。读档后生效。不会存入存档。", "looks", 0x3E1, 9),
     (57, "vip_lucia_look", "露西亚外观",
-     "0 = 关闭，1 = Mandy，2 = Vicki，3 = Andrea，4 = Roxy，5 = Bae-Luxe。"
-     "让露西亚拥有该角色的脸、头发、体型、身高和步态，肤色也随之匹配，以及 Vicki 的纹身。"
-     "Mandy、Vicki：保持露西亚的步态。读档后生效。不会存入存档。", "looks", 0x3E0, 5),
+     "0 = 关闭，1 = 曼迪，2 = 薇琪，3 = 安德莉娅，4 = 柔茜，5 = 贝拉克斯。"
+     "让露西亚拥有该角色的脸、头发、体型、身高和步态，肤色也随之匹配，以及 薇琪 的纹身。"
+     "曼迪、薇琪：保持露西亚的步态。读档后生效。不会存入存档。", "looks", 0x3E0, 5),
     (64, "vip_jason_hair", "杰森发型",
-     "0 = 同“杰森外观”，1 = 杰森原版，2 = Cal，3 = Brian，4 = Kent Paul，5 = Raul，6 = Donnie，"
-     "7 = Dre'Quan，8 = Boobie，9 = Skunk Ape，10 = Kirk。"
-     "仅用于混搭；选择外观时会自带发型。也可单独使用。Kirk 没有头发。读档或更换衣物后生效。", "advanced_looks", 0x3E8, 10),
+     "0 = 同“杰森外观”，1 = 杰森原版，2 = 卡尔，3 = 布莱恩，4 = 肯特·保罗，5 = 拉乌尔，6 = 唐尼，"
+     "7 = 德雷奎恩，8 = 波比，9 = 臭鼬猿，10 = 柯克。"
+     "仅用于混搭；选择外观时会自带发型。也可单独使用。柯克 没有头发。读档或更换衣物后生效。", "advanced_looks", 0x3E8, 10),
     (65, "vip_jason_beard", "杰森胡须",
-     "0 = 同“杰森外观”，1 = 杰森原版，2 = Cal，3 = Brian，4 = Kent Paul，5 = Raul，6 = Donnie，"
-     "7 = Dre'Quan，8 = Boobie，9 = Skunk Ape。"
-     "仅用于混搭；选择外观时会自带胡须。也可单独使用。Kent Paul 没有胡须。读档或更换衣物后生效。",
+     "0 = 同“杰森外观”，1 = 杰森原版，2 = 卡尔，3 = 布莱恩，4 = 肯特·保罗，5 = 拉乌尔，6 = 唐尼，"
+     "7 = 德雷奎恩，8 = 波比，9 = 臭鼬猿。"
+     "仅用于混搭；选择外观时会自带胡须。也可单独使用。肯特·保罗 没有胡须。读档或更换衣物后生效。",
      "advanced_looks", 0x3E7, 9),
     (66, "vip_lucia_hair", "露西亚发型",
-     "0 = 同“露西亚外观”，1 = 露西亚原版，2 = Mandy，3 = Vicki，4 = Andrea，5 = Roxy，6 = Bae-Luxe。"
+     "0 = 同“露西亚外观”，1 = 露西亚原版，2 = 曼迪，3 = 薇琪，4 = 安德莉娅，5 = 柔茜，6 = 贝拉克斯。"
      "仅用于混搭；选择外观时会自带发型。也可单独使用。读档或更换衣物后生效。", "advanced_looks", 0x3E6, 6),
     (61, "vip_more_map_markers", "更多地图标记",
      f"地图上自己的标记上限从 10 个提升到 {MARKERS} 个。存档会保留这些标记，关掉 Leonida 也一样。关闭后，"
