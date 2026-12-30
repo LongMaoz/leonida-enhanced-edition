@@ -1,0 +1,29 @@
+# Builds leonida-ee.elf on GitHub runners with the project's own Docker build script and uploads it as an artifact.
+name: zh-build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [zh]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build leonida-ee.elf
+        run: bash build/build.sh
+
+      - name: Show result
+        run: ls -l src/leonida-ee.elf && sha256sum src/leonida-ee.elf
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leonida-ee-zh-elf
+          path: src/leonida-ee.elf
+          if-no-files-found: error

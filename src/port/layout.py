@@ -250,8 +250,14 @@ def relocate(source, sites, folder):
     check_pointers(data, pointers)
     code = relocate_code(other, version)
     for at, name in ((TAB_LIST, "tab_list"), (tabrows.ROW_FIELD, "row_field")):
-        code[at] = subprocess.run(["nasm", "-f", "bin", *game_addr.nasm(folder), "-o", "/dev/stdout", HERE.parent / f"asm/{name}.asm"],
-                                  check=True, capture_output=True).stdout
+        # zh: write the NASM output to a temp file instead of /dev/stdout so this also runs on Windows
+        import tempfile
+        out = Path(tempfile.gettempdir()) / f"leonida_zh_{name}.bin"
+        r = subprocess.run(["nasm", "-f", "bin", *game_addr.nasm(folder), "-o", str(out), HERE.parent / f"asm/{name}.asm"],
+                           capture_output=True)
+        if r.returncode:
+            raise RuntimeError("nasm failed: " + r.stderr.decode("utf-8", "replace"))
+        code[at] = out.read_bytes()
     errors += [f"{name} is not {game(old, version):#x}" for name, old in NAMES.items()
                if not re.search(rf"^#define {name}\s+0x{game(old, version):X}u", text, re.M)]
     for addr, buf in [*data.items(), *code.items()]:
