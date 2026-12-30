@@ -145,7 +145,7 @@ static pid_t wait_game(int *ready_told, int after_game) {
         pid_t pid = find_gta();
         if (pid > 0) { update_away(); return pid; }
         int settled = player_home(update_asking());      /* one thing at a time: no player is loaded while the question is under way, */
-        if (settled && !*ready_told) { if (settled == 1) notify("ready. Start GTA VI now."); *ready_told = 1; }
+        if (settled && !*ready_told) { if (settled == 1) notify("已就绪，现在启动 GTA VI。"); *ready_told = 1; }
         update_home(!settled);                           /* and no question while the player is being started */
         usleep(20000);
     }
@@ -327,12 +327,10 @@ static void migrate_from_vipatch(void) {
         }
         fclose(f);
     }
-    if (fail) notify("settings taken over from VI-Patch, but %d step%s failed (see payload.log). Tried again at the next "
-                     "start; keep " OLD_DIR " until then.", fail, fail == 1 ? "" : "s");
-    else if (radio == RADIO_LEFT) notify("settings taken over from VI-Patch. Your music stays in " OLD_DIR "/radio because "
-                                         RADIO_DIR " already had files: move it there yourself.");
-    else notify("settings taken over from VI-Patch");
-    if (dropped[0]) notify("not in Leonida Enhanced, so now off: %s", dropped);
+    if (fail) notify("已从 VI-Patch 接管设置，但有 %d 步失败（见 payload.log）。下次启动会重试；在此之前请保留 " OLD_DIR "。", fail);
+    else if (radio == RADIO_LEFT) notify("已从 VI-Patch 接管设置。你的音乐仍留在 " OLD_DIR "/radio，因为 " RADIO_DIR " 里已有文件：请自行移过去。");
+    else notify("已从 VI-Patch 接管设置");
+    if (dropped[0]) notify("以下功能 Leonida Enhanced 已不支持，现已关闭：%s", dropped);
 }
 
 int main(void) {
@@ -340,8 +338,7 @@ int main(void) {
     memset(&sa, 0, sizeof sa); sa.sin_family = AF_INET; sa.sin_port = htons(LOCK_PORT);
     sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if (lock < 0 || bind(lock, (struct sockaddr *)&sa, sizeof sa)) {
-        notify("another copy of Leonida Enhanced or VI-Patch is already running, so this one stops. Take VI-Patch out of the "
-               "autoload list.");
+        notify("已有另一个 Leonida Enhanced 或 VI-Patch 正在运行，本实例停止。请把 VI-Patch 从自动加载列表里移除。");
         return 1;
     }
     syscall(SYS_thr_set_name, -1, "leonida-ee.elf");
